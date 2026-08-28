@@ -37,22 +37,35 @@ in de betreffende bestanden):
 zijn wel volledig geverifieerd — het eerste tegen de firmwarebron
 (OSBeeWiFi-Firmware), het tweede live tegen de echte feed.
 
-## Setup
+## In werking nemen — twee sporen
+
+**Spoor 1: nu al testen, zonder VPS/Tailscale.** Draai dit gewoon vanaf een
+laptop thuis, op hetzelfde wifi als OSBee — dat kan al met wat er nu is:
 
 ```
 pip install -r requirements.txt
-cp .env.example .env   # vul in: OSBEE_DKEY, KNMI_API_KEY, HOME_LAT/HOME_LON
+cp .env.example .env      # vul minimaal OSBEE_DKEY in (rest heeft al Brielle-defaults)
+python3 test_verbinding.py
 ```
 
-Vul `ZONES` in `config.py` in, maak `weather_knmi.et0_mm()` af, en zet dan
-`main.py` op een dagelijkse cron op de VPS.
+Dit raakt OSBee aan, maar leest alleen (status + programmalijst) — geen
+risico. Bevestigt dat het apparaat bereikbaar is en `OSBEE_DKEY` klopt, nog
+zonder dat er iets met weerdata of `ZONES` te maken heeft.
 
-## Tailscale-brug
+Pas als dat werkt, en zodra `ZONES[*]["mm_per_minuut"]` gemeten is én er een
+KNMI-key is (zie Status hierboven), heeft `python3 main.py` zin — dat schrijft
+voor het eerst echt een programma terug naar OSBee.
 
-OSBee zelf (ESP8266) kan geen Tailscale draaien. Er is dus één altijd-aan
-apparaat nodig op hetzelfde lokale netwerk als OSBee (bv. een Raspberry Pi) dat
-als Tailscale-subnetrouter optreedt, zodat de VPS bij `192.168.2.11` kan komen.
-Nog niet uitgewerkt.
+**Spoor 2: dagelijks, automatisch, zonder ernaar om te kijken.** Dat is waar
+de VPS + Tailscale-brug voor nodig zijn:
+
+1. Eén altijd-aan apparaat op hetzelfde lokale netwerk als OSBee (bv. een
+   Raspberry Pi, of een NAS/router met ingebouwde Tailscale-support) als
+   Tailscale-subnetrouter — OSBee zelf (ESP8266) kan geen Tailscale draaien.
+   Nog niet geregeld.
+2. Een cloud-VPS, ook in dezelfde Tailscale-tailnet.
+3. Deze repo clonen op die VPS, dezelfde `.env`-stappen als spoor 1.
+4. `main.py` op een dagelijkse cron, ruim voor `config.START_MINUTE`.
 
 ## OSBee-programmaformaat (`/jp`, `/cp`)
 

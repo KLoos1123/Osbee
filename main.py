@@ -21,6 +21,7 @@ def vind_of_maak_programma(client):
 
 
 def main():
+    config.validate_zones()
     regen_mm = buienradar.regen_laatste_24u_mm(config.HOME_LAT, config.HOME_LON)
     et0 = knmi.et0_mm(config.KNMI_API_KEY, config.HOME_LAT, config.HOME_LON)
 

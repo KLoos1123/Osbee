@@ -7,7 +7,7 @@ OSBEE_HOST = os.environ["OSBEE_HOST"]
 OSBEE_DKEY = os.environ["OSBEE_DKEY"]
 
 KNMI_API_KEY = os.environ.get("KNMI_API_KEY", "")
-KNMI_STATION = os.environ.get("KNMI_STATION", "260")
+KNMI_STATION = os.environ.get("KNMI_STATION", "330")  # 330 = Hoek van Holland, dichtstbij Brielle
 
 HOME_LAT = float(os.environ["HOME_LAT"])
 HOME_LON = float(os.environ["HOME_LON"])
@@ -24,8 +24,12 @@ ZONES = {
     1: {"naam": "Planten", "kc": 0.60, "drempel_mm": 10.0, "mm_per_minuut": None},
 }
 
-for _idx, _zone in ZONES.items():
-    if _zone["mm_per_minuut"] is None:
-        raise ValueError(
-            f"ZONES[{_idx}] ('{_zone['naam']}'): mm_per_minuut nog niet gemeten/ingevuld in config.py"
-        )
+
+def validate_zones():
+    """Wordt bewust NIET automatisch bij het importeren aangeroepen, zodat
+    test_verbinding.py al kan draaien voordat mm_per_minuut gemeten is."""
+    for idx, zone in ZONES.items():
+        if zone["mm_per_minuut"] is None:
+            raise ValueError(
+                f"ZONES[{idx}] ('{zone['naam']}'): mm_per_minuut nog niet gemeten/ingevuld in config.py"
+            )
